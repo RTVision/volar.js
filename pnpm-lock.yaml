@@ -125,6 +125,9 @@ importers:
       request-light:
         specifier: ^0.7.0
         version: 0.7.0
+      vscode-jsonrpc:
+        specifier: ^8.2.0
+        version: 8.2.0
       vscode-languageserver:
         specifier: ^9.0.1
         version: 9.0.1
@@ -1342,17 +1345,17 @@ packages:
   '@vitest/utils@4.0.18':
     resolution: {integrity: sha512-msMRKLMVLWygpK3u2Hybgi4MNjcYJvwTb0Ru09+fOyCXIgT5raYP041DRRdiJiI3k/2U6SEbAETB3YtBrUkCFA==}
 
-  '@volar/language-core@2.4.24':
-    resolution: {integrity: sha512-eQEFG3A4f8zSDSKlcfKgQMhO5vCJogyPU1BPqYmov9uRgN5Uax3LuBZie0imfQ8uSx2JQJ1ESLhJy8hIPzqfng==}
+  '@volar/language-core@2.4.28':
+    resolution: {integrity: sha512-w4qhIJ8ZSitgLAkVay6AbcnC7gP3glYM3fYwKV3srj8m494E3xtrCv6E+bWviiK/8hs6e6t1ij1s2Endql7vzQ==}
 
   '@volar/language-hub@0.0.1':
     resolution: {integrity: sha512-2eOUnlMKTyjtlXIVd+6pfAtcuVugxCOgpNgcLWmlPuncQTG5C1E5mTDL/PUMw7aEnLySUOtMTIp8lT3vk/7w6Q==}
 
-  '@volar/source-map@2.4.24':
-    resolution: {integrity: sha512-H+M5K7n7AEvISvsBoBj0miZN5EJUs+ArbL41DxlyUPA0mLMGxkbQNKTf+9DgPUYntr+AYCdZz/N81eGQYYwj+A==}
+  '@volar/source-map@2.4.28':
+    resolution: {integrity: sha512-yX2BDBqJkRXfKw8my8VarTyjv48QwxdJtvRgUpNE5erCsgEUdI2DsLbpa+rOQVAJYshY99szEcRDmyHbF10ggQ==}
 
-  '@volar/typescript@2.4.24':
-    resolution: {integrity: sha512-FBSCL02hcJhk92bGUm2Q0Q5i6vqa5aq1WpcFfnFxwH8OHyI+WflZBW69Z5PFtJwtmyKzuEf+370voJehfQr+6w==}
+  '@volar/typescript@2.4.28':
+    resolution: {integrity: sha512-Ja6yvWrbis2QtN4ClAKreeUZPVYMARDYZl9LMEv1iQ1QdepB6wn0jTRxA9MftYmYa4DQ4k/DaSZpFPUfxl8giw==}
 
   '@vscode/vsce-sign-alpine-arm64@2.0.2':
     resolution: {integrity: sha512-E80YvqhtZCLUv3YAf9+tIbbqoinWLCO/B3j03yQPbjT3ZIHCliKZlsy1peNc4XNZ5uIb87Jn0HWx/ZbPXviuAQ==}
@@ -4516,9 +4519,9 @@ snapshots:
       '@clack/prompts': 0.8.2
       '@tsslint/config': 2.0.4(typescript@5.9.3)
       '@tsslint/core': 2.0.4
-      '@volar/language-core': 2.4.24
+      '@volar/language-core': 2.4.28
       '@volar/language-hub': 0.0.1
-      '@volar/typescript': 2.4.24
+      '@volar/typescript': 2.4.28
       glob: 10.4.5
       json5: 2.2.3
       typescript: 5.9.3
@@ -4724,17 +4727,17 @@ snapshots:
       '@vitest/pretty-format': 4.0.18
       tinyrainbow: 3.0.3
 
-  '@volar/language-core@2.4.24':
+  '@volar/language-core@2.4.28':
     dependencies:
-      '@volar/source-map': 2.4.24
+      '@volar/source-map': 2.4.28
 
   '@volar/language-hub@0.0.1': {}
 
-  '@volar/source-map@2.4.24': {}
+  '@volar/source-map@2.4.28': {}
 
-  '@volar/typescript@2.4.24':
+  '@volar/typescript@2.4.28':
     dependencies:
-      '@volar/language-core': 2.4.24
+      '@volar/language-core': 2.4.28
       path-browserify: 1.0.1
       vscode-uri: 3.1.0
 
