@@ -15,6 +15,22 @@ export interface LanguageServerEnvironment {
 	};
 }
 
+export type StartupTaskPhase = 'initialize' | 'initialized';
+
+export interface StartupTaskProgressOptions {
+	title: string;
+	message?: string;
+	cancellable?: boolean;
+	createTimeoutMs?: number;
+	retryIntervalMs?: number;
+}
+
+export interface StartupTaskOptions {
+	name?: string;
+	phase?: StartupTaskPhase;
+	progress?: StartupTaskProgressOptions;
+}
+
 export interface LanguageServerProject {
 	setup(server: LanguageServer): void;
 	getLanguageService(uri: URI): ProviderResult<LanguageService>;
@@ -30,6 +46,7 @@ export interface LanguageServerState {
 	languageServicePlugins: LanguageServicePlugin[];
 	onInitialize(callback: (serverCapabilities: ServerCapabilities<ExperimentalFeatures>) => void): void;
 	onInitialized(callback: () => void): void;
+	registerStartupTask(task: () => Promise<void> | void, options?: StartupTaskOptions): void;
 }
 
 export type LanguageServer = ReturnType<typeof createServerBase>;

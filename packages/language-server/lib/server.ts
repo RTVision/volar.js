@@ -12,11 +12,22 @@ import type {
 	LanguageServerEnvironment,
 	LanguageServerProject,
 	LanguageServerState,
+	StartupTaskOptions,
+	StartupTaskPhase,
 } from './types.js';
+
+interface StartupTaskRegistration {
+	task: () => Promise<void> | void;
+	options: StartupTaskOptions;
+}
 
 export function createServerBase(connection: vscode.Connection, env: LanguageServerEnvironment) {
 	const onInitializeCallbacks: ((serverCapabilities: vscode.ServerCapabilities<ExperimentalFeatures>) => void)[] = [];
 	const onInitializedCallbacks: (() => void)[] = [];
+	const startupTasks: StartupTaskRegistration[] = [];
+	const startedTaskRegistrations = new WeakSet<StartupTaskRegistration>();
+	let initializePhaseRan = false;
+	let initializedPhaseRan = false;
 	const state: LanguageServerState = {
 		env,
 		connection,
@@ -28,6 +39,17 @@ export function createServerBase(connection: vscode.Connection, env: LanguageSer
 		},
 		onInitialized(callback: () => void) {
 			onInitializedCallbacks.push(callback);
+		},
+		registerStartupTask(task: () => Promise<void> | void, options?: StartupTaskOptions) {
+			const registration: StartupTaskRegistration = {
+				task,
+				options: options ?? {},
+			};
+			startupTasks.push(registration);
+			const phase = registration.options.phase ?? 'initialized';
+			if ((phase === 'initialize' && initializePhaseRan) || (phase === 'initialized' && initializedPhaseRan)) {
+				void runStartupTask(registration);
+			}
 		},
 	};
 	const configurations = registerConfigurationSupport(state);
@@ -58,9 +80,13 @@ export function createServerBase(connection: vscode.Connection, env: LanguageSer
 			state.languageServicePlugins = languageServicePlugins;
 			const serverCapabilities: vscode.ServerCapabilities<ExperimentalFeatures> = {};
 			onInitializeCallbacks.forEach(cb => cb(serverCapabilities));
+			initializePhaseRan = true;
+			void runStartupTasks('initialize');
 			return { capabilities: serverCapabilities };
 		},
 		initialized() {
+			initializedPhaseRan = true;
+			void runStartupTasks('initialized');
 			onInitializedCallbacks.forEach(cb => cb());
 			state.project.setup(server);
 		},
@@ -77,4 +103,63 @@ export function createServerBase(connection: vscode.Connection, env: LanguageSer
 	};
 
 	return server;
+
+	async function runStartupTasks(phase: StartupTaskPhase) {
+		for (const registration of startupTasks) {
+			if ((registration.options.phase ?? 'initialized') !== phase) {
+				continue;
+			}
+			await runStartupTask(registration);
+		}
+	}
+
+	async function runStartupTask(registration: StartupTaskRegistration) {
+		if (startedTaskRegistrations.has(registration)) {
+			return;
+		}
+		startedTaskRegistrations.add(registration);
+
+		const progressOptions = registration.options.progress;
+		const progress = progressOptions
+			? await createProgressWithRetry(connection, progressOptions)
+			: undefined;
+		if (progress && progressOptions) {
+			progress.begin(progressOptions.title, undefined, progressOptions.message, progressOptions.cancellable);
+		}
+
+		try {
+			await registration.task();
+		}
+		catch (error) {
+			const taskName = registration.options.name ?? 'startup task';
+			const message = error instanceof Error ? error.message : String(error);
+			connection.console.warn(`[volar] ${taskName} failed: ${message}`);
+		}
+		finally {
+			progress?.done();
+		}
+	}
+}
+
+async function createProgressWithRetry(
+	connection: vscode.Connection,
+	options: NonNullable<StartupTaskOptions['progress']>,
+) {
+	const retryIntervalMs = Math.max(10, options.retryIntervalMs ?? 50);
+	const deadline = Date.now() + Math.max(0, options.createTimeoutMs ?? 2_000);
+	while (true) {
+		try {
+			return await connection.window.createWorkDoneProgress();
+		}
+		catch {
+			if (Date.now() >= deadline) {
+				return undefined;
+			}
+			await sleep(retryIntervalMs);
+		}
+	}
+}
+
+function sleep(ms: number) {
+	return new Promise<void>(resolve => setTimeout(resolve, ms));
 }
